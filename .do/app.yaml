@@ -24,7 +24,9 @@ services:
     health_check:
       http_path: /health/live
       initial_delay_seconds: 20
-    envs: &common
+    envs:
+      # The worker (cleanup tasks) runs inside this container: see scripts/docker-entrypoint.sh
+      - { key: INLINE_WORKER, value: "1", scope: RUN_TIME }
       - { key: HTTP__LISTEN, value: "0.0.0.0:3000" }
       - { key: HTTP__API__HOST, value: smsrelay.feelyfeely.cloud }
       - { key: GATEWAY__MODE, value: private }
@@ -33,14 +35,3 @@ services:
       - { key: DATABASE__TIMEZONE, value: UTC }
       - { key: DATABASE__MAX_OPEN_CONNS, value: "4" }
       - { key: DATABASE__MAX_IDLE_CONNS, value: "2" }
-workers:
-  - name: worker
-    github:
-      repo: FeelyFeely/ff-sms-gateway-server
-      branch: master
-      deploy_on_push: true
-    dockerfile_path: build/package/Dockerfile
-    run_command: /app/app worker
-    instance_size_slug: apps-s-1vcpu-0.5gb
-    instance_count: 1
-    envs: *common
